@@ -71,7 +71,20 @@
       <div class="display-question-column">
         <p class="eyebrow">Pregunta {{ gameState.question_index + 1 }} <span v-if="question?.category">· {{ question.category }}</span></p>
         <h1 v-if="question">{{ question.prompt }}</h1>
-        <h1 v-else>Preparando la pregunta…</h1>
+        <h1 v-else-if="questionPresentationState === 'loading'">Cargando pregunta…</h1>
+        <h1 v-else-if="questionPresentationState === 'missing'">Esperando la pregunta…</h1>
+        <h1 v-else>No se pudo cargar la pregunta</h1>
+
+        <div v-if="questionPresentationState === 'error'" class="question-load-error" role="alert">
+          <p>{{ questionError || 'No se encontró una pregunta activa para esta ronda.' }}</p>
+          <button class="media-activation" type="button" @click="refresh">Volver a intentar</button>
+        </div>
+        <p v-else-if="questionPresentationState === 'missing'" class="display-hint" role="status">
+          El moderador todavía no seleccionó una pregunta para esta ronda.
+        </p>
+        <p v-else-if="questionPresentationState === 'loading'" class="display-hint" role="status">
+          Estamos preparando el enunciado y sus opciones.
+        </p>
 
         <img
           v-if="question?.media?.type === 'image'"
@@ -88,6 +101,11 @@
           controls
           playsinline
         />
+        <div v-else-if="question" class="question-media-placeholder" role="note">
+          <span class="placeholder-mark">PRE</span>
+          <strong>{{ question.category || 'Pregunta del evento' }}</strong>
+          <span>Esta pregunta todavía no tiene imagen ni video.</span>
+        </div>
         <p v-if="mediaError" class="display-hint" role="alert">El navegador bloqueó el video. Volvé a activar audio y video para continuar.</p>
 
         <div v-if="question" class="display-options" aria-label="Opciones de respuesta">
@@ -130,13 +148,13 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { getDisplayCue, getDisplayVisibility } from '../../shared/display'
+import { getDisplayCue, getDisplayVisibility, getQuestionPresentationState } from '../../shared/display'
 import type { GamePhase } from '../../shared/game'
 import type { PodiumResult } from '../../shared/podium'
 import type { AnswerOption } from '../../shared/question'
 
 const answerLetters: AnswerOption[] = ['A', 'B', 'C', 'D']
-const { connectionStatus, gameState, hasSchema, isConfigured, question, tables } = usePublicGameState()
+const { connectionStatus, gameState, hasSchema, isConfigured, question, questionError, questionLoading, refresh, tables } = usePublicGameState()
 const questionVideo = ref<HTMLVideoElement | null>(null)
 const mediaActivated = ref(false)
 const mediaError = ref(false)
@@ -152,6 +170,12 @@ const confettiColors = ['#b8de4e', '#f5f7f4', '#f4c95d', '#4fd1c5']
 
 const visibility = computed(() => getDisplayVisibility(gameState.value?.phase ?? 'LOBBY'))
 const isCorrectAnswerVisible = computed(() => visibility.value.showCorrectAnswer)
+const questionPresentationState = computed(() => getQuestionPresentationState(
+  gameState.value?.current_question_id ?? null,
+  questionLoading.value,
+  Boolean(question.value),
+  questionError.value || null,
+))
 const statusTone = computed(() => connectionStatus.value === 'Conectado' ? 'is-connected' : 'is-disconnected')
 const rankedPodium = computed(() => podium.value.filter(({ rank }) => rank !== null))
 
@@ -324,6 +348,11 @@ function distributionWidth(letter: AnswerOption): string {
 .display-game { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: clamp(24px, 4vw, 64px); max-width: 1600px; margin: clamp(28px, 6vh, 64px) auto 0; }
 .display-question-column h1 { max-width: 1100px; font-size: clamp(2.4rem, 5vw, 5.2rem); }
 .question-media { display: block; max-width: 100%; max-height: min(40vh, 450px); margin: 24px auto; border-radius: 18px; object-fit: contain; }
+.question-media-placeholder { display: grid; justify-items: center; gap: 8px; min-height: 150px; margin: 24px 0; padding: 24px; border: 1px dashed rgb(184 222 78 / 35%); border-radius: 18px; color: #a8c0c2; background: radial-gradient(ellipse at 50% 0%, rgb(22 125 133 / 24%), transparent 65%), rgb(6 50 64 / 48%); text-align: center; }
+.question-media-placeholder strong { color: #d7f18c; font: 600 16px 'Space Grotesk', sans-serif; }
+.placeholder-mark { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid rgb(184 222 78 / 55%); border-radius: 14px; color: #d7f18c; font-size: 12px; font-weight: 700; }
+.question-load-error { display: grid; justify-items: start; gap: 8px; margin: 20px 0; padding: 16px; border: 1px solid rgb(255 160 130 / 45%); border-radius: 14px; color: #ffd0c3; background: rgb(116 37 27 / 24%); }
+.question-load-error p { margin: 0; line-height: 1.5; }
 .display-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 32px; }
 .display-option { display: flex; align-items: center; gap: 15px; min-height: 68px; padding: 12px 16px; border: 1px solid rgb(213 234 228 / 18%); border-radius: 15px; background: rgb(6 50 64 / 68%); font-size: clamp(14px, 1.5vw, 19px); }
 .option-letter, .distribution-label { display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; border-radius: 12px; color: #d7f18c; background: rgb(184 222 78 / 12%); font-weight: 700; }

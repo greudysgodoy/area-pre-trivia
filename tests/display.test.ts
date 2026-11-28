@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getDisplayCue, getDisplayVisibility } from '../shared/display.ts'
+import { getDisplayCue, getDisplayVisibility, getQuestionPresentationState } from '../shared/display.ts'
+
+test('distinguishes question loading, failure, missing active ID, and ready states', () => {
+  assert.equal(getQuestionPresentationState('camp-1', true, false, null), 'loading')
+  assert.equal(getQuestionPresentationState('camp-1', false, false, 'unavailable'), 'error')
+  assert.equal(getQuestionPresentationState(null, false, false, null), 'missing')
+  assert.equal(getQuestionPresentationState('camp-1', false, true, null), 'ready')
+})
 
 test('keeps vote distribution hidden while voting is open', () => {
   assert.deepEqual(getDisplayVisibility('QUESTION'), { showQuestion: true, showDistribution: false, showCorrectAnswer: false })

@@ -12,7 +12,8 @@ export default defineEventHandler(async (event) => {
   const question = QUESTION_BANK.find(({ id }) => id === questionId)
   if (!question) throw createError({ statusCode: 404, statusMessage: 'Question not found.' })
 
-  const { data: state, error } = await serverSupabaseClient(event)
+  const supabase = await serverSupabaseClient(event)
+  const { data: state, error } = await supabase
     .from('game_state')
     .select('phase,current_question_id')
     .eq('id', true)

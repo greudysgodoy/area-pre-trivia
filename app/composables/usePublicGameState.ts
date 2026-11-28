@@ -25,6 +25,8 @@ export function usePublicGameState() {
   const gameState = ref<PublicGameState | null>(null)
   const tables = ref<PublicTableProgress[]>([])
   const question = ref<PublicQuestion | null>(null)
+  const questionLoading = ref(false)
+  const questionError = ref('')
   const connectionStatus = ref('Preparando conexión')
   const hasSchema = ref(false)
   const leaderTableId = ref<string | null>(null)
@@ -37,6 +39,7 @@ export function usePublicGameState() {
 
   let channel: RealtimeChannel | undefined
   let isRealtimeSubscribed = false
+  let questionRequest = 0
 
   function applyTablePresence() {
     if (!channel) return
@@ -45,17 +48,30 @@ export function usePublicGameState() {
   }
 
   async function loadQuestion() {
+    const request = ++questionRequest
     const questionId = gameState.value?.current_question_id
     if (!questionId) {
       question.value = null
+      questionLoading.value = false
+      questionError.value = ''
       return
     }
 
+    question.value = null
+    questionError.value = ''
+    questionLoading.value = true
     try {
-      question.value = await $fetch<PublicQuestion>('/api/display-question', { query: { id: questionId } })
+      const result = await $fetch<PublicQuestion>('/api/display-question', { query: { id: questionId } })
+      if (request === questionRequest) question.value = result
     }
     catch {
-      question.value = null
+      if (request === questionRequest) {
+        question.value = null
+        questionError.value = 'No se pudo cargar la pregunta. Revisá la conexión e intentá nuevamente.'
+      }
+    }
+    finally {
+      if (request === questionRequest) questionLoading.value = false
     }
   }
 
@@ -125,6 +141,8 @@ export function usePublicGameState() {
     hasSchema,
     isConfigured,
     question,
+    questionError,
+    questionLoading,
     refresh: loadSnapshot,
     setLeaderTablePresence,
     tables,

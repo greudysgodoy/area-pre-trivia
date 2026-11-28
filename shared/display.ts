@@ -7,7 +7,7 @@ export interface DisplayVisibility {
 }
 
 export type DisplayCue = 'tension' | 'close' | 'reveal' | 'next-question' | null
-
+export type QuestionPresentationState = 'loading' | 'error' | 'missing' | 'ready'
 
 export function getDisplayVisibility(phase: GamePhase): DisplayVisibility {
   return {
@@ -22,4 +22,16 @@ export function getDisplayCue(previous: GamePhase | null, current: GamePhase): D
   if (current === 'VOTING_CLOSED') return 'close'
   if (current === 'REVEALED') return 'reveal'
   return null
+}
+
+export function getQuestionPresentationState(
+  questionId: string | null,
+  isLoading: boolean,
+  hasQuestion: boolean,
+  error: string | null,
+): QuestionPresentationState {
+  if (!questionId) return 'missing'
+  if (isLoading) return 'loading'
+  if (error) return 'error'
+  return hasQuestion ? 'ready' : 'error'
 }
