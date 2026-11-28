@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { isQuestionBank } from '../shared/question.ts'
+import { isQuestionBank, projectQuestion } from '../shared/question.ts'
 import { QUESTION_BANK } from '../shared/question-bank.ts'
 import source from '../questions.json' with { type: 'json' }
 
@@ -34,4 +34,12 @@ test('rejects incomplete choices and non-local media paths', () => {
   assert.equal(isQuestionBank([{ ...validQuestion, options: { A: 'One' } }]), false)
   assert.equal(isQuestionBank([{ ...validQuestion, media: { type: 'video', src: 'https://example.test/video.mp4' } }]), false)
   assert.equal(isQuestionBank([{ ...validQuestion, category: 42 }]), false)
+})
+
+test('does not expose the correct answer before reveal', () => {
+  const openQuestion = projectQuestion(validQuestion, false)
+  const revealedQuestion = projectQuestion(validQuestion, true)
+
+  assert.equal('correctAnswer' in openQuestion, false)
+  assert.equal(revealedQuestion.correctAnswer, 'A')
 })

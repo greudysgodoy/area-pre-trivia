@@ -4,6 +4,10 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   modules: ['@nuxtjs/supabase'],
   css: ['~/assets/css/main.css'],
+  runtimeConfig: {
+    eventLeaderPin: '',
+    eventAdminPin: '',
+  },
   supabase: {
     // Keep the preparation screens server-renderable before credentials are added.
     url: process.env.NUXT_PUBLIC_SUPABASE_URL || 'http://127.0.0.1:54321',

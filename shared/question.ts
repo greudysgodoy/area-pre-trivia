@@ -13,6 +13,14 @@ export interface Question {
   }
 }
 
+export type PublicQuestion = Omit<Question, 'correctAnswer'> & Partial<Pick<Question, 'correctAnswer'>>
+
+export function projectQuestion(question: Question, revealAnswer: boolean): PublicQuestion {
+  if (revealAnswer) return { ...question }
+  const { correctAnswer: _correctAnswer, ...publicQuestion } = question
+  return publicQuestion
+}
+
 const ANSWER_OPTIONS: AnswerOption[] = ['A', 'B', 'C', 'D']
 
 export function isQuestionBank(value: unknown): value is Question[] {
