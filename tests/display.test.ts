@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { getDisplayCue, getDisplayVisibility } from '../shared/display.ts'
+
+test('keeps vote distribution hidden while voting is open', () => {
+  assert.deepEqual(getDisplayVisibility('QUESTION'), { showQuestion: true, showDistribution: false, showCorrectAnswer: false })
+})
+
+test('shows vote distribution after voting closes without revealing the answer early', () => {
+  assert.deepEqual(getDisplayVisibility('VOTING_CLOSED'), { showQuestion: true, showDistribution: true, showCorrectAnswer: false })
+})
+
+test('reveals the correct answer only after the moderator reveals it', () => {
+  assert.deepEqual(getDisplayVisibility('REVEALED'), { showQuestion: true, showDistribution: true, showCorrectAnswer: true })
+})
+
+test('shows the final podium instead of a question after the game finishes', () => {
+  assert.deepEqual(getDisplayVisibility('FINISHED'), { showQuestion: false, showDistribution: true, showCorrectAnswer: true })
+})
+
+test('selects tension, close, reveal, and next-question cues from phase transitions', () => {
+  assert.equal(getDisplayCue(null, 'QUESTION'), 'tension')
+  assert.equal(getDisplayCue('QUESTION', 'VOTING_CLOSED'), 'close')
+  assert.equal(getDisplayCue('VOTING_CLOSED', 'REVEALED'), 'reveal')
+  assert.equal(getDisplayCue('REVEALED', 'QUESTION'), 'next-question')
+  assert.equal(getDisplayCue('REVEALED', 'FINISHED'), null)
+})
