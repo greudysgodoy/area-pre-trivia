@@ -15,7 +15,7 @@ Branch: `feat/yo-estuve-ahi` · Delivery: `feature-branch-chain` · Forecast: >4
 - Checks: roster/attendance tests, including a presence change during an open round.
 
 ### S3 — Leader voting panel
-- Scope: Per participant, provide large A/B/C/D controls; permit answer changes while voting is open and block changes after the moderator closes voting. Show connection/reconnection status.
+- Scope: Per participant, provide large A/B/C/D controls; permit answer changes while voting is open and block changes after the moderator closes voting. Show connection/reconnection status. Privileged server writes require a server-validated event PIN; do not expose Supabase secret keys in the browser.
 - Acceptance: Each participant has at most one current answer per question; updates recover from temporary loss of connectivity.
 - Checks: answer upsert/change tests, closed-vote rejection test, and reconnect/readback test.
 
@@ -26,7 +26,7 @@ Branch: `feat/yo-estuve-ahi` · Delivery: `feature-branch-chain` · Forecast: >4
 
 ### S5 — Projector / display
 - Scope: Lobby, question with optional local media from `public/media/`, four answer choices, per-table answered/attending progress without exposing choices, post-close A/B/C/D distribution, correct-answer reveal, celebration effects, and final podium.
-- Acceptance: Voting distribution appears only after close. Ranking uses average effectiveness `aciertos / chicos presentes`; animation respects reduced-motion preference.
+- Acceptance: Voting distribution appears only after close. Ranking uses total correct answers divided by total participants present at close across rounds, so each participant-round has equal weight regardless of table size; animation respects reduced-motion preference.
 - Checks: display projection tests for each game phase and denominator edge cases.
 
 ### S6 — Content and persistence
@@ -35,19 +35,19 @@ Branch: `feat/yo-estuve-ahi` · Delivery: `feature-branch-chain` · Forecast: >4
 - Checks: migration/schema checks, access-policy checks, and an integration test for realtime projection.
 
 ### S7 — Explicit exclusions
-- Keep question editing/upload out of scope; content remains in the repository. No password/complex role system, no classic lifelines, and no participant-owned devices. The leader/admin PIN remains optional unless needed to protect access to participant data.
+- Keep question editing/upload out of scope; content remains in the repository. No password/complex role system, no classic lifelines, and no participant-owned devices. A simple PIN is sufficient for event access, but privileged server writes validate it server-side.
 - Acceptance: No question CRUD, media-upload UI, lifelines, or child-facing vote UI is introduced.
 
 ### S8 — Event success criteria
 - Preserve the three user criteria verbatim: “Latencia baja: Los cambios de estado del moderador reflejan en menos de 1 segundo en el proyector y en los teléfonos de los líderes.”; “Cero pérdida de datos: Si un líder cierra el navegador o pierde Wi-Fi temporalmente, al volver conserva su lista de chicos y votos registrados.”; “Cálculo justo: El promedio de cada mesa se ajusta dinámicamente según los chicos marcados como presentes en cada ronda.”
 
 ## Tasks
-- [x] T1 — S1, route: inline, status: complete, commit: pending — initialize Nuxt/Supabase foundation and PRE-inspired responsive entry screen.
-- [ ] T2 — S2/S6, route: inline, status: in progress, commit: pending — static groups, database migration, constraints, and safe access model.
-- [ ] T3 — S3, route: inline, status: pending, commit: pending — participant roster, attendance, voting and recovery.
-- [ ] T4 — S4, route: inline, status: pending, commit: pending — tested moderator state machine and controls.
-- [ ] T5 — S5, route: inline, status: pending, commit: pending — live display, results, reveal, sound, and podium.
-- [ ] T6 — S2–S8, route: inline, status: pending, commit: pending — integration, accessibility, and event-readiness verification.
+- [x] T1 — S1, route: inline, status: complete, commit: `9c98435` — initialize Nuxt/Supabase foundation and PRE-inspired responsive entry screen.
+- [x] T2 — S2/S6, route: inline, status: complete, commit: `af4debd`, `a938241` — static groups, database migration, constraints, and safe access model.
+- [x] T3 — S3, route: inline, status: complete, commit: `3ff2336`, `6ad5935`, `c082718` — participant roster, attendance, voting and recovery.
+- [x] T4 — S4, route: inline, status: complete, commit: `3ff2336`, `332e435` — tested moderator state machine and controls.
+- [x] T5 — S5, route: inline, status: complete, commit: `cc7554b` — live display, results, reveal, sound, and podium.
+- [ ] T6 — S2–S8, route: inline, status: in progress, commit: pending — integration, accessibility, and event-readiness verification.
 
 ## Log
 
@@ -143,3 +143,36 @@ Added ten Spanish multiple-choice starter questions across camp, class, teamwork
 
 ### L10 — Supabase client settings supplied
 User provided the project URL and publishable key. Stored them only in ignored local `.env`; do not copy the key into tracked files or memory. No remote Supabase request, SQL execution, or schema change was performed. The secret server key is still required later for server-side writes.
+
+### L11 — Server secret supplied
+User confirmed `NUXT_SUPABASE_SECRET_KEY` is present in local `.env`. Verified the variable is non-empty without reading or printing its value; `.env` remains ignored by Git. No remote request or migration was run. Server writes will remain behind a server-validated PIN because this key bypasses RLS.
+
+### L12 — Public display integration
+Added phase-based display visibility rules and tests, then connected `/display` to the public realtime state composable. The screen now renders lobby table presence, current question/media/options, anonymous per-table answer progress, post-close vote totals, and the correct answer only after reveal. `pnpm test` passes (17 tests) and `pnpm build` passes. The podium calculation, synchronized audio, and end-to-end Supabase verification are still pending; no remote Supabase call was made.
+
+### L13 — Numeric event PIN runtime config
+Fixed the reported admin PIN 500: runtime config can coerce an unquoted numeric `.env` value to a number, which previously reached `Buffer.from`. PIN normalization now safely accepts strings and non-negative safe integers before enforcing the minimum length and performing timing-safe comparison. RED reproduced the exact `Buffer.from(777554)` exception; GREEN `pnpm test` passes (18 tests), `pnpm build` passes, and the independent verifier exercised numeric config, invalid headers (401), short config (503), and role separation. No HEAD exists for a baseline comparison; local HTTP smoke was blocked by sandbox `EPERM`; no remote access was used.
+
+### L14 — Supabase network path
+User authorized applying the local migration to the previously supplied Supabase project and added `SUPABASE_DB_URL` to ignored `.env`. Its hostname is `db.fansbmqbbgzcdujhbnpc.supabase.co`, matching the authorized project, but DNS returns only IPv6 and the environment has no route to that address. The read-only `psql` identity/history check failed before connecting; no SQL was executed. Need the project's Session Pooler connection string (IPv4, port 5432) in `SUPABASE_DB_URL` before retrying.
+
+### L15 — Supabase migration applied
+User updated `SUPABASE_DB_URL` to the project's Session Pooler (port 5432). Read-only preflight confirmed the target project and that the four app tables and migration ledger were absent. Applied `20261127000100_create_event_schema.sql` in one `psql` transaction and recorded version/name in the standard `supabase_migrations.schema_migrations` ledger within that same transaction. Parent post-check and an independent read-only verifier confirmed four tables, eight seeded groups, initial LOBBY state, RLS/grants, Realtime publication membership, and migration history. No participant data existed or was read; broader end-to-end latency/reconnection tests remain pending.
+
+### L16 — Admin panel report
+User reported: “prueba el flujo completo. A mi no me carga la seccion administrativa del juego. Ingreso el pin y solo dice banco listo”. Source inspection confirms `/admin` only calls `/api/admin/questions`, stores the question count, and renders “Banco listo”; the phase-transition and media server endpoints exist but the page has no controls yet. Implement the moderator flow before end-to-end testing. Remote game-state/player/answer writes during live-flow testing remain separate from local UI/build checks.
+
+### L17 — Leader and moderator controls implemented
+Implemented the leader roster/attendance/voting UI and PIN-protected answer readback route. Implemented moderator phase controls, safe restart/reopen confirmations, question preview, table progress, and synchronized video controls in `/display`. RED was observed for the new leader-action and moderator-action tests before helpers existed; current full suite passes (25 tests), `pnpm build` passes, and `git diff --check` passes. Live remote game-flow test and podium/results completion remain pending.
+
+### L18 — T3/T4 verified and display effects added
+Finished saved-answer mapping for leader reload/reconnect and marked T3/T4 complete. Added phase-derived audio cues, a synthesized looping tension bed after the user activates media, and a reveal confetti effect that respects reduced-motion preference. RED was observed for cue selection before implementation. `pnpm test` passes (27 tests), `pnpm build` passes, and `git diff --check` passes. T5 still needs podium aggregation and live end-to-end verification; the exact interpretation of “promedio de efectividad” across rounds is ambiguous when attendance changes, so confirm whether the ranking should average each round's percentage equally or weight all correct answers by present participants across rounds.
+
+### L19 — Fairness rule confirmed and podium implemented
+User clarified: “lo que sea mas equitativo sin importar la cantidad por mesa”. Implemented normalized effectiveness as total correct answers divided by total participants present at vote close across rounds; unanswered present participants count in the denominator, absent participants do not, and equal ratios share rank. `is_present_at_close` already captures each round's attendance, so no schema migration was needed. Added a server-only aggregate endpoint available only after FINISHED; it returns table totals/rates and never participant rows. T5 display includes animated top three and full ranking. RED was observed for podium computation; `pnpm test` passes (29 tests), `pnpm build` passes, and `git diff --check` passes. The current remote Supabase state was inspected read-only: LOBBY with zero players and answers. Full live flow requires user approval before creating synthetic participants or transitioning global game state.
+
+### L20 — Local route and readiness smoke
+The local dev application connected to Supabase and displayed all eight seeded tables with zero attendees. Browser check confirmed the `/api/display-podium` route rejects access before FINISHED (HTTP 409). Local API smoke confirmed moderator PIN returns 10 questions (HTTP 200), leader PIN returns the selected empty roster (HTTP 200), and a request without PIN is rejected (HTTP 401). `pnpm test` (29) and `pnpm build` pass. End-to-end remote game state/participant writes remain pending explicit user approval because they would be visible to connected clients.
+
+### L21 — Verifier blockers corrected
+The independent verifier found three concrete gaps: realtime reconnection left the display/leader phase stale; table connection indicators were never driven; and deleting a participant cascaded away closed-round answers. Corrected by refreshing snapshots and re-tracking authorized leaders on `SUBSCRIBED`, deriving `is_connected` from Supabase Presence, and adding a follow-up SQL migration that preserves closed answer snapshots while removing only unclosed answers. Added targeted tests; `pnpm test` passes (32), `pnpm build` passes, and the verifier's limited recheck passed all three corrections. Applied migration `20261127000200` to the authorized Supabase project in one transaction and verified its ledger entry, removed FK, preserved `service_role`-only execute grant, and unchanged empty LOBBY state (zero players/answers). End-to-end testing with synthetic participants and global phase changes is still pending explicit approval.

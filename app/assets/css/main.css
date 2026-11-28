@@ -78,6 +78,15 @@ button { color: inherit; }
 .table-row { display: flex; justify-content: space-between; gap: 12px; padding: 13px 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font-size: 12px; }
 .table-row span:last-child { color: #e4b75c; font-weight: 700; }
 .back-link { display: inline-flex; margin-top: 26px; color: var(--lime); font-size: 13px; font-weight: 700; }
+.pin-form { margin-top: 18px; }
+.pin-form label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.pin-form-row { display: flex; gap: 10px; }
+.pin-form input { width: min(280px, 100%); min-height: 48px; padding: 0 13px; border: 1px solid var(--line); border-radius: 12px; outline: none; color: var(--ink); background: rgb(0 0 0 / 20%); }
+.pin-form input:focus { border-color: var(--lime); box-shadow: 0 0 0 3px rgb(184 222 78 / 14%); }
+.pin-form .button:disabled { cursor: wait; opacity: .6; }
+.form-error, .form-success { margin-top: 12px !important; font-size: 12px !important; }
+.form-error { color: #ffb2a7 !important; }
+.form-success { color: var(--lime-soft) !important; }
 
 @media (max-width: 720px) {
   .page-wrap { width: min(100% - 32px, 560px); }
@@ -89,6 +98,8 @@ button { color: inherit; }
   .role-grid { grid-template-columns: 1fr; }
   .role-content { width: calc(100% - 32px); }
   .table-list { grid-template-columns: 1fr; }
+  .pin-form-row { align-items: stretch; flex-direction: column; }
+  .pin-form input { width: 100%; }
   .role-card { min-height: auto; }
   .role-card p { min-height: auto; }
   .section-heading { align-items: start; flex-direction: column; }
