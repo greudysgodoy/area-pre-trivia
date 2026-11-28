@@ -140,7 +140,7 @@ interface TableResponse {
 const route = useRoute()
 const tableId = computed(() => String(route.params.id ?? ''))
 const table = computed(() => EVENT_TABLES.find(({ id }) => id === tableId.value))
-const { connectionStatus, gameState, question, tables } = usePublicGameState()
+const { connectionStatus, gameState, question, setLeaderTablePresence, tables } = usePublicGameState()
 
 const answerLetters: AnswerOption[] = ['A', 'B', 'C', 'D']
 const leaderPin = ref('')
@@ -196,11 +196,13 @@ async function loadTableData() {
     storedQuestionId.value = answerData.questionId
     answersByPlayer.value = mapSavedAnswers(answerData.answers)
     isAuthorized.value = true
+    await setLeaderTablePresence(tableId.value)
   }
   catch (error) {
     errorMessage.value = apiError(error, 'No se pudo cargar la lista de participantes.')
     if ((error as { statusCode?: number, status?: number })?.statusCode === 401 || (error as { status?: number })?.status === 401) {
       isAuthorized.value = false
+      await setLeaderTablePresence(null)
     }
   }
   finally {

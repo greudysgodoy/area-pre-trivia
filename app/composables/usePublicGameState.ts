@@ -1,6 +1,7 @@
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import type { GamePhase } from '../../shared/game'
 import type { PublicQuestion } from '../../shared/question'
+import { getConnectedTableIds, refreshSnapshotOnSubscribed } from '../../shared/realtime'
 
 interface PublicGameState {
   phase: GamePhase
@@ -26,6 +27,7 @@ export function usePublicGameState() {
   const question = ref<PublicQuestion | null>(null)
   const connectionStatus = ref('Preparando conexión')
   const hasSchema = ref(false)
+  const leaderTableId = ref<string | null>(null)
   const config = useRuntimeConfig().public.supabase
   const isConfigured = Boolean(
     config.url && config.key
@@ -34,6 +36,13 @@ export function usePublicGameState() {
   )
 
   let channel: RealtimeChannel | undefined
+  let isRealtimeSubscribed = false
+
+  function applyTablePresence() {
+    if (!channel) return
+    const connectedIds = getConnectedTableIds(channel.presenceState())
+    tables.value = tables.value.map(table => ({ ...table, is_connected: connectedIds.has(table.id) }))
+  }
 
   async function loadQuestion() {
     const questionId = gameState.value?.current_question_id
@@ -64,9 +73,17 @@ export function usePublicGameState() {
 
     gameState.value = stateResult.data as PublicGameState
     tables.value = tablesResult.data ?? []
+    applyTablePresence()
     hasSchema.value = true
     connectionStatus.value = 'Conectado'
     await loadQuestion()
+  }
+
+  async function setLeaderTablePresence(tableId: string | null) {
+    leaderTableId.value = tableId
+    if (!channel || !isRealtimeSubscribed) return
+    if (tableId) await channel.track({ tableId })
+    else await channel.untrack()
   }
 
   onMounted(async () => {
@@ -78,12 +95,21 @@ export function usePublicGameState() {
     connectionStatus.value = 'Conectando…'
     await loadSnapshot()
 
-    channel = supabase.channel('public-game-display')
+    channel = supabase.channel('public-game-display', {
+      config: { presence: { key: crypto.randomUUID() } },
+    })
+      .on('presence', { event: 'sync' }, applyTablePresence)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'game_state' }, () => void loadSnapshot())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'tables' }, () => void loadSnapshot())
       .subscribe((status) => {
-        if (status === 'SUBSCRIBED' && hasSchema.value) connectionStatus.value = 'Conectado'
+        if (status === 'SUBSCRIBED') {
+          isRealtimeSubscribed = true
+          if (hasSchema.value) connectionStatus.value = 'Conectado'
+          if (leaderTableId.value) void channel?.track({ tableId: leaderTableId.value })
+          void refreshSnapshotOnSubscribed(status, loadSnapshot)
+        }
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          isRealtimeSubscribed = false
           connectionStatus.value = 'Reconectando…'
         }
       })
@@ -93,5 +119,14 @@ export function usePublicGameState() {
     if (channel) void supabase.removeChannel(channel)
   })
 
-  return { connectionStatus, gameState, hasSchema, isConfigured, question, refresh: loadSnapshot, tables }
+  return {
+    connectionStatus,
+    gameState,
+    hasSchema,
+    isConfigured,
+    question,
+    refresh: loadSnapshot,
+    setLeaderTablePresence,
+    tables,
+  }
 }
