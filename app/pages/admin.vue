@@ -31,12 +31,14 @@
       </form>
 
       <template v-else>
-        <div class="admin-toolbar">
-          <span class="form-success" role="status">Banco listo: {{ questions.length }} preguntas.</span>
-          <NuxtLink class="button button-quiet" to="/display" target="_blank" rel="noreferrer">Abrir proyector</NuxtLink>
-        </div>
+        <div class="admin-dashboard">
+          <div class="admin-main">
+            <div class="admin-toolbar">
+              <span class="form-success" role="status">Banco listo: {{ questions.length }} preguntas.</span>
+              <NuxtLink class="button button-quiet" to="/display" target="_blank" rel="noreferrer">Abrir proyector</NuxtLink>
+            </div>
 
-        <section class="admin-card control-card" aria-labelledby="controls-title">
+            <section class="admin-card control-card" aria-labelledby="controls-title">
           <div class="control-heading">
             <div>
               <span class="eyebrow">Estado actual</span>
@@ -75,7 +77,7 @@
             <button v-if="hasAction('reopen-voting')" class="button button-quiet" type="button" :disabled="isLoading || !gameState" @click="reopenVoting">Reabrir votación</button>
             <button v-if="hasAction('next-question')" class="button button-primary" type="button" :disabled="isLoading || !nextQuestion" @click="startNextQuestion">Siguiente pregunta</button>
             <button v-if="hasAction('finish-game')" class="button button-quiet" type="button" :disabled="isLoading" @click="transition('FINISHED')">Finalizar juego</button>
-            <button v-if="hasAction('reset-game')" class="button button-primary" type="button" :disabled="isLoading" @click="resetGame">Volver al lobby</button>
+            <button v-if="hasAction('reset-game')" class="button button-quiet" type="button" :disabled="isLoading" @click="resetGame">Reiniciar juego</button>
           </div>
 
           <div v-if="isVideoQuestion && gameState?.phase === 'QUESTION'" class="media-control">
@@ -87,9 +89,11 @@
 
           <p v-if="actionMessage" class="form-success" role="status">{{ actionMessage }}</p>
           <p v-if="errorMessage" class="form-error" role="alert">{{ errorMessage }}</p>
-        </section>
+            </section>
 
-        <section class="admin-card table-progress" aria-labelledby="progress-title">
+          </div>
+
+          <section class="admin-card table-progress" aria-labelledby="progress-title">
           <div class="control-heading">
             <div>
               <span class="eyebrow">Envíos</span>
@@ -108,7 +112,8 @@
               </div>
             </article>
           </div>
-        </section>
+          </section>
+        </div>
       </template>
 
       <NuxtLink class="back-link" to="/">← Volver al inicio</NuxtLink>
@@ -215,7 +220,9 @@ async function transition(phase: GamePhase, questionId?: string) {
     await refresh()
     actionMessage.value = phase === 'QUESTION'
       ? 'Pregunta abierta para todas las mesas.'
-      : `Juego actualizado: ${phaseLabel.value}.`
+      : phase === 'LOBBY'
+        ? 'Juego reiniciado. Los resultados guardados se conservan.'
+        : `Juego actualizado: ${phaseLabel.value}.`
   }
   catch (error) {
     errorMessage.value = apiError(error, 'No se pudo actualizar el juego. Revisá el estado e intentá de nuevo.')
@@ -243,7 +250,7 @@ async function startNextQuestion() {
 }
 
 async function resetGame() {
-  if (!window.confirm('Volver al lobby cierra la ronda actual, pero conserva los resultados guardados. ¿Continuar?')) return
+  if (!window.confirm('Reiniciar el juego volverá al lobby y cerrará la ronda actual. Los resultados guardados se conservan. ¿Continuar?')) return
   await transition('LOBBY')
 }
 
@@ -270,7 +277,9 @@ async function toggleMedia() {
 </script>
 
 <style scoped>
-.admin-content { width: min(1040px, calc(100% - 48px)); margin: 28px auto; }
+.admin-content { width: calc(100% - 48px); margin: 28px auto; }
+.admin-dashboard { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 18px; }
+.admin-main { min-width: 0; }
 .admin-heading, .control-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; }
 .admin-heading h1 { margin: 10px 0; font: 600 clamp(2.4rem, 5.5vw, 4.5rem)/1 'Space Grotesk', sans-serif; letter-spacing: -.065em; }
 .admin-heading p { max-width: 650px; margin: 0; color: var(--muted); line-height: 1.6; }
@@ -302,7 +311,7 @@ async function toggleMedia() {
 .correct-answer { margin: 0; color: var(--lime-soft); font-size: 12px; font-weight: 700; }
 .action-row { margin-top: 18px; }
 .media-control { justify-content: space-between; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
-.progress-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 20px; margin-top: 20px; }
+.progress-list { display: grid; grid-template-columns: 1fr; gap: 13px; margin-top: 20px; }
 .progress-title { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; color: #d9e5e3; font-size: 12px; }
 .progress-title strong { color: var(--lime-soft); white-space: nowrap; }
 .progress-track { height: 7px; overflow: hidden; border-radius: 999px; background: rgb(255 255 255 / 10%); }
@@ -316,5 +325,9 @@ async function toggleMedia() {
   .progress-list, .preview-options { grid-template-columns: 1fr; }
   .pin-form-row { align-items: stretch; flex-direction: column; }
   .pin-form-row input { width: 100%; }
+}
+@media (min-width: 960px) {
+  .admin-dashboard { grid-template-columns: minmax(0, 1fr) minmax(300px, 0.42fr); align-items: start; }
+  .table-progress { position: sticky; top: 18px; }
 }
 </style>

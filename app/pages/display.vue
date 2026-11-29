@@ -67,7 +67,7 @@
       </template>
     </section>
 
-    <section v-else class="display-game">
+    <section v-else class="display-game" :class="{ 'has-distribution': visibility.showDistribution }">
       <div class="display-question-column">
         <p class="eyebrow">Pregunta {{ gameState.question_index + 1 }} <span v-if="question?.category">· {{ question.category }}</span></p>
         <h1 v-if="question">{{ question.prompt }}</h1>
@@ -114,33 +114,28 @@
           </article>
         </div>
 
-        <section v-if="visibility.showDistribution" class="distribution-panel" aria-label="Distribución de respuestas">
-          <h2>Respuestas de todas las mesas</h2>
-          <div class="distribution-grid">
-            <div v-for="letter in answerLetters" :key="letter" class="distribution-item" :class="{ 'is-correct': isCorrectAnswerVisible && question?.correctAnswer === letter }">
-              <span class="distribution-label">{{ letter }}</span>
-              <div class="distribution-track"><span :style="{ width: distributionWidth(letter) }" /></div>
-              <strong>{{ gameState.vote_distribution?.[letter] ?? 0 }}</strong>
-            </div>
-          </div>
-        </section>
         <p v-if="isCorrectAnswerVisible && question?.correctAnswer" class="reveal-banner" role="status">
           La respuesta correcta es {{ question.correctAnswer }}: {{ question.options[question.correctAnswer] }}
         </p>
         <p v-else-if="gameState.phase === 'VOTING_CLOSED'" class="display-hint">La votación está cerrada. Revisemos cómo respondió cada equipo.</p>
       </div>
 
-      <aside class="display-progress">
-        <p class="eyebrow">Avance de las mesas</p>
-        <article v-for="table in tables" :key="table.id" class="progress-table">
-          <div class="progress-heading">
-            <span>{{ table.name }}</span>
-            <strong>{{ table.answered_count }} / {{ table.present_count }}</strong>
+      <aside v-if="visibility.showDistribution" class="distribution-panel" aria-label="Distribución de respuestas">
+        <h2>Votos</h2>
+        <div class="distribution-chart">
+          <div
+            v-for="bar in voteDistributionBars"
+            :key="bar.letter"
+            class="distribution-bar-item"
+            :class="{ 'is-correct': isCorrectAnswerVisible && question?.correctAnswer === bar.letter }"
+            role="img"
+            :aria-label="`${bar.letter}: ${bar.count} votos`"
+          >
+            <strong>{{ bar.count }}</strong>
+            <div class="distribution-bar-track"><span :style="{ height: `${bar.heightPercent}%` }" /></div>
+            <span class="distribution-label">{{ bar.letter }}</span>
           </div>
-          <div class="progress-track" role="progressbar" :aria-label="`Respuestas de ${table.name}`" :aria-valuenow="table.answered_count" :aria-valuemin="0" :aria-valuemax="table.present_count">
-            <span :style="{ width: progressWidth(table) }" />
-          </div>
-        </article>
+        </div>
       </aside>
     </section>
   </main>
@@ -148,13 +143,15 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { getDisplayCue, getDisplayVisibility, getQuestionPresentationState } from '../../shared/display'
+import { getDisplayCue, getDisplayVisibility, getQuestionPresentationState, getVoteDistributionBars } from '../../shared/display'
 import type { GamePhase } from '../../shared/game'
 import type { PodiumResult } from '../../shared/podium'
 import type { AnswerOption } from '../../shared/question'
 
 const answerLetters: AnswerOption[] = ['A', 'B', 'C', 'D']
-const { connectionStatus, gameState, hasSchema, isConfigured, question, questionError, questionLoading, refresh, tables } = usePublicGameState()
+const { connectionStatus, gameState, hasSchema, isConfigured, question, questionError, questionLoading, refresh, tables } = usePublicGameState({
+  preloadQuestionBank: true,
+})
 const questionVideo = ref<HTMLVideoElement | null>(null)
 const mediaActivated = ref(false)
 const mediaError = ref(false)
@@ -176,6 +173,7 @@ const questionPresentationState = computed(() => getQuestionPresentationState(
   Boolean(question.value),
   questionError.value || null,
 ))
+const voteDistributionBars = computed(() => getVoteDistributionBars(gameState.value?.vote_distribution))
 const statusTone = computed(() => connectionStatus.value === 'Conectado' ? 'is-connected' : 'is-disconnected')
 const rankedPodium = computed(() => podium.value.filter(({ rank }) => rank !== null))
 
@@ -291,16 +289,6 @@ onBeforeUnmount(() => {
   if (audioContext) void audioContext.close()
 })
 
-function progressWidth(table: { answered_count: number, present_count: number }): string {
-  if (table.present_count <= 0) return '0%'
-  return `${Math.min(100, Math.round(table.answered_count / table.present_count * 100))}%`
-}
-
-function distributionWidth(letter: AnswerOption): string {
-  const distribution = gameState.value?.vote_distribution
-  const maximum = Math.max(1, ...answerLetters.map(option => distribution?.[option] ?? 0))
-  return `${Math.round((distribution?.[letter] ?? 0) / maximum * 100)}%`
-}
 </script>
 
 <style scoped>
@@ -345,7 +333,8 @@ function distributionWidth(letter: AnswerOption): string {
 .display-table-card { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 11px; padding: 15px; border: 1px solid rgb(213 234 228 / 15%); border-radius: 14px; background: rgb(6 50 64 / 68%); font-size: 13px; }
 .display-table-card strong { grid-column: 2; color: #d7f18c; font-size: 11px; }
 .display-hint { margin-top: 24px; font-size: 13px; }
-.display-game { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: clamp(24px, 4vw, 64px); max-width: 1600px; margin: clamp(28px, 6vh, 64px) auto 0; }
+.display-game { max-width: 1600px; margin: clamp(28px, 6vh, 64px) auto 0; }
+.display-game.has-distribution { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 210px); align-items: start; gap: clamp(18px, 3vw, 42px); }
 .display-question-column h1 { max-width: 1100px; font-size: clamp(2.4rem, 5vw, 5.2rem); }
 .question-media { display: block; max-width: 100%; max-height: min(40vh, 450px); margin: 24px auto; border-radius: 18px; object-fit: contain; }
 .question-media-placeholder { display: grid; justify-items: center; gap: 8px; min-height: 150px; margin: 24px 0; padding: 24px; border: 1px dashed rgb(184 222 78 / 35%); border-radius: 18px; color: #a8c0c2; background: radial-gradient(ellipse at 50% 0%, rgb(22 125 133 / 24%), transparent 65%), rgb(6 50 64 / 48%); text-align: center; }
@@ -357,24 +346,20 @@ function distributionWidth(letter: AnswerOption): string {
 .display-option { display: flex; align-items: center; gap: 15px; min-height: 68px; padding: 12px 16px; border: 1px solid rgb(213 234 228 / 18%); border-radius: 15px; background: rgb(6 50 64 / 68%); font-size: clamp(14px, 1.5vw, 19px); }
 .option-letter, .distribution-label { display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; border-radius: 12px; color: #d7f18c; background: rgb(184 222 78 / 12%); font-weight: 700; }
 .display-option.is-correct { border-color: #b8de4e; background: rgb(184 222 78 / 12%); }
-.display-progress, .distribution-panel { padding: 20px; border: 1px solid rgb(213 234 228 / 15%); border-radius: 18px; background: rgb(6 50 64 / 76%); }
-.display-progress { align-self: start; }
-.progress-table { margin-top: 21px; }
-.progress-heading { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: #d9e5e3; font-size: 12px; }
-.progress-heading strong { color: #d7f18c; white-space: nowrap; }
-.progress-track, .distribution-track { height: 7px; overflow: hidden; border-radius: 999px; background: rgb(255 255 255 / 10%); }
-.progress-track span, .distribution-track span { display: block; height: 100%; border-radius: inherit; background: #b8de4e; transition: width .25s ease; }
-.distribution-panel { margin-top: 24px; }
-.distribution-panel h2 { margin: 0 0 18px; font: 600 19px 'Space Grotesk', sans-serif; }
-.distribution-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
-.distribution-item { display: grid; grid-template-columns: 38px 1fr 24px; align-items: center; gap: 9px; }
-.distribution-label { width: 30px; height: 30px; flex-basis: 30px; font-size: 12px; }
-.distribution-item strong { text-align: right; color: #d9e5e3; font-size: 12px; }
-.distribution-item.is-correct .distribution-label { color: #18320b; background: #b8de4e; }
-.distribution-item.is-correct .distribution-track span { background: #d7f18c; }
+.distribution-panel { margin-top: 8px; padding: 15px; border: 1px solid rgb(213 234 228 / 15%); border-radius: 16px; background: rgb(6 50 64 / 76%); }
+.distribution-panel h2 { margin: 0; font: 600 16px 'Space Grotesk', sans-serif; }
+.distribution-chart { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: 8px; height: 142px; margin-top: 12px; }
+.distribution-bar-item { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: end; gap: 6px; color: #d9e5e3; font-size: 12px; }
+.distribution-bar-item strong { font-size: 12px; }
+.distribution-bar-track { display: flex; width: 100%; height: 90px; align-items: end; overflow: hidden; border-radius: 7px; background: rgb(255 255 255 / 8%); }
+.distribution-bar-track span { display: block; width: 100%; border-radius: 6px 6px 2px 2px; background: #b8de4e; transition: height .25s ease; }
+.distribution-label { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 8px; color: #d7f18c; background: rgb(184 222 78 / 12%); font-weight: 700; }
+.distribution-bar-item.is-correct .distribution-label { color: #18320b; background: #b8de4e; }
+.distribution-bar-item.is-correct .distribution-bar-track span { background: #d7f18c; }
 .reveal-banner { margin-top: 20px; padding: 16px 18px; border: 1px solid rgb(184 222 78 / 60%); border-radius: 14px; color: #eaffbe; background: rgb(184 222 78 / 12%); font-weight: 700; }
-@media (max-width: 900px) { .display-table-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .display-game { grid-template-columns: 1fr; } .display-progress { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; } .display-progress .eyebrow { grid-column: 1 / -1; } }
-@media (max-width: 560px) { .display-shell { padding: 18px 16px; } .display-brand { font-size: 16px; } .display-header { align-items: flex-start; } .display-header-actions { align-items: flex-end; flex-direction: column-reverse; gap: 8px; } .media-activation { padding: 0 9px; font-size: 10px; } .display-table-grid, .display-options { grid-template-columns: 1fr; } .display-option { min-height: 56px; } .display-progress { display: block; } .distribution-grid { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { .progress-track span, .distribution-track span { transition: none; } .confetti { display: none; } .podium-card { animation: none; } }
+@media (max-width: 900px) { .display-table-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .display-game.has-distribution { grid-template-columns: 1fr; } .distribution-panel { width: min(100%, 230px); justify-self: end; } }
+@media (max-width: 560px) { .display-shell { padding: 18px 16px; } .display-brand { font-size: 16px; } .display-header { align-items: flex-start; } .display-header-actions { align-items: flex-end; flex-direction: column-reverse; gap: 8px; } .media-activation { padding: 0 9px; font-size: 10px; } .display-table-grid, .display-options { grid-template-columns: 1fr; } .display-option { min-height: 56px; } }
+@media (prefers-reduced-motion: reduce) { .distribution-bar-track span { transition: none; } .confetti { display: none; } .podium-card { animation: none; } }
 @media (max-width: 680px) { .podium-cards { grid-template-columns: 1fr; align-items: stretch; } .podium-card, .podium-card.place-1 { min-height: unset; } .final-ranking li { grid-template-columns: 26px minmax(0, 1fr) auto; } .final-ranking small { grid-column: 2 / -1; } }
 </style>

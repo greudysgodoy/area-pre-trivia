@@ -12,6 +12,10 @@ test('allows only the intended game progression and explicit recovery transition
     ['REVEALED', 'QUESTION'],
     ['REVEALED', 'FINISHED'],
     ['FINISHED', 'LOBBY'],
+    ['LOBBY', 'LOBBY'],
+    ['QUESTION', 'LOBBY'],
+    ['VOTING_CLOSED', 'LOBBY'],
+    ['REVEALED', 'LOBBY'],
   ]
 
   for (const [from, to] of allowed) assert.equal(canTransition(from, to), true, `${from} -> ${to}`)

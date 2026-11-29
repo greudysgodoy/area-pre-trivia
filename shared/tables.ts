@@ -13,3 +13,8 @@ export const EVENT_TABLES: EventTable[] = [
   { id: 'este-chicas', name: 'Sede Este · Chicas' },
   { id: 'este-chicos', name: 'Sede Este · Chicos' },
 ]
+
+export function getTablePanelPath(tableId: string): string {
+  const table = EVENT_TABLES.find(({ id }) => id === tableId)
+  return table ? `/mesa/${encodeURIComponent(table.id)}` : '/mesa'
+}

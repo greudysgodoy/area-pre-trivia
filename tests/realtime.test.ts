@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getConnectedTableIds, refreshSnapshotOnSubscribed } from '../shared/realtime.ts'
+import { getConnectedTableIds, refreshSnapshotOnSubscribed, shouldReloadQuestion } from '../shared/realtime.ts'
 
 test('refreshes the public snapshot when realtime reconnects', async () => {
   let serverPhase = 'QUESTION'
@@ -26,4 +26,12 @@ test('derives connected tables from presence records without trusting unknown pa
     'leader-2': [{ tableId: '48-chicas-10' }, { tableId: 'este-chicos' }],
     malformed: [null, { tableId: 42 }],
   })].sort(), ['48-chicas-10', 'este-chicos'])
+})
+
+test('reloads question data only when the question or answer visibility changes', () => {
+  const current = { current_question_id: 'camp-01', phase: 'QUESTION' as const }
+  assert.equal(shouldReloadQuestion(current, { ...current, phase: 'VOTING_CLOSED' }), false)
+  assert.equal(shouldReloadQuestion(current, { ...current, phase: 'REVEALED' }), true)
+  assert.equal(shouldReloadQuestion(current, { ...current, current_question_id: 'camp-02' }), true)
+  assert.equal(shouldReloadQuestion(current, current, true), true)
 })

@@ -1,4 +1,25 @@
 import type { GamePhase } from './game.ts'
+import type { AnswerOption } from './question.ts'
+
+export interface VoteDistributionBar {
+  letter: AnswerOption
+  count: number
+  heightPercent: number
+}
+
+export function getVoteDistributionBars(
+  distribution: Record<AnswerOption, number> | null | undefined,
+): VoteDistributionBar[] {
+  const letters: AnswerOption[] = ['A', 'B', 'C', 'D']
+  const counts = letters.map(letter => Math.max(0, distribution?.[letter] ?? 0))
+  const maximum = Math.max(0, ...counts)
+
+  return letters.map((letter, index) => ({
+    letter,
+    count: counts[index]!,
+    heightPercent: maximum === 0 ? 0 : Math.round(counts[index]! / maximum * 100),
+  }))
+}
 
 export interface DisplayVisibility {
   showQuestion: boolean
@@ -31,7 +52,8 @@ export function getQuestionPresentationState(
   error: string | null,
 ): QuestionPresentationState {
   if (!questionId) return 'missing'
-  if (isLoading) return 'loading'
   if (error) return 'error'
-  return hasQuestion ? 'ready' : 'error'
+  if (hasQuestion) return 'ready'
+  if (isLoading) return 'loading'
+  return 'error'
 }

@@ -21,6 +21,10 @@ export function projectQuestion(question: Question, revealAnswer: boolean): Publ
   return publicQuestion
 }
 
+export function projectQuestionBank(questions: Question[]): PublicQuestion[] {
+  return questions.map(question => projectQuestion(question, false))
+}
+
 const ANSWER_OPTIONS: AnswerOption[] = ['A', 'B', 'C', 'D']
 
 export function isQuestionBank(value: unknown): value is Question[] {

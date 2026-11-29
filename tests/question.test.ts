@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { isQuestionBank, projectQuestion } from '../shared/question.ts'
+import { isQuestionBank, projectQuestion, projectQuestionBank } from '../shared/question.ts'
 import { QUESTION_BANK } from '../shared/question-bank.ts'
 import source from '../questions.json' with { type: 'json' }
 
@@ -42,4 +42,11 @@ test('does not expose the correct answer before reveal', () => {
 
   assert.equal('correctAnswer' in openQuestion, false)
   assert.equal(revealedQuestion.correctAnswer, 'A')
+})
+
+test('preloads every public question without exposing any correct answer', () => {
+  const publicBank = projectQuestionBank(QUESTION_BANK)
+  assert.equal(publicBank.length, QUESTION_BANK.length)
+  assert.ok(publicBank.length > 0)
+  assert.ok(publicBank.every(question => !('correctAnswer' in question)))
 })

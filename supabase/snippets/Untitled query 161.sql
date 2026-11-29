@@ -1,0 +1,1 @@
+select position('p_to_phase = ''LOBBY''' in pg_get_functiondef('public.transition_game_state(text,text,integer)'::regprocedure)) > 0 as reset_to_lobby_enabled;

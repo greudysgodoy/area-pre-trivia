@@ -3,7 +3,7 @@
     <div class="page-wrap">
       <header class="topbar">
         <NuxtLink class="brand" to="/"><span class="brand-mark">PRE</span><span>Yo estuve ahí</span></NuxtLink>
-        <span class="event-chip">Panel de mesa</span>
+        <NuxtLink class="event-chip" to="/mesa">Cambiar mesa</NuxtLink>
       </header>
     </div>
 

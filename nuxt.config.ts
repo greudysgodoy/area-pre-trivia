@@ -15,6 +15,23 @@ export default defineNuxtConfig({
     redirect: false,
     types: false,
   },
+  hooks: {
+    'vite:extendConfig'(config) {
+      const legacyCssSourcemap = config.css?.devSourcemap
+      if (legacyCssSourcemap === undefined) return
+
+      const devSourcemap = config.dev?.sourcemap
+      if (typeof devSourcemap !== 'boolean') {
+        config.dev ??= {}
+        config.dev.sourcemap = {
+          ...devSourcemap,
+          css: devSourcemap?.css ?? legacyCssSourcemap,
+        }
+      }
+
+      if (config.css) delete config.css.devSourcemap
+    },
+  },
   app: {
     head: {
       title: 'Yo estuve ahí',

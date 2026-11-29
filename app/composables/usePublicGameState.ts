@@ -1,7 +1,7 @@
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import type { GamePhase } from '../../shared/game'
 import type { PublicQuestion } from '../../shared/question'
-import { getConnectedTableIds, refreshSnapshotOnSubscribed } from '../../shared/realtime'
+import { getConnectedTableIds, refreshSnapshotOnSubscribed, shouldReloadQuestion } from '../../shared/realtime'
 
 interface PublicGameState {
   phase: GamePhase
@@ -20,7 +20,14 @@ interface PublicTableProgress {
   is_connected: boolean
 }
 
-export function usePublicGameState() {
+interface PublicGameStateOptions {
+  includeTables?: boolean
+  preloadQuestionBank?: boolean
+}
+
+export function usePublicGameState(options: PublicGameStateOptions = {}) {
+  const includeTables = options.includeTables ?? true
+  const preloadQuestionBank = options.preloadQuestionBank ?? false
   const supabase = useSupabaseClient()
   const gameState = ref<PublicGameState | null>(null)
   const tables = ref<PublicTableProgress[]>([])
@@ -40,6 +47,18 @@ export function usePublicGameState() {
   let channel: RealtimeChannel | undefined
   let isRealtimeSubscribed = false
   let questionRequest = 0
+  let questionBankRequest: Promise<PublicQuestion[]> | undefined
+
+  function loadPublicQuestionBank(): Promise<PublicQuestion[]> {
+    if (!questionBankRequest) {
+      const request = $fetch<PublicQuestion[]>('/api/display-question-bank')
+      questionBankRequest = request
+      void request.catch(() => {
+        if (questionBankRequest === request) questionBankRequest = undefined
+      })
+    }
+    return questionBankRequest
+  }
 
   function applyTablePresence() {
     if (!channel) return
@@ -57,16 +76,34 @@ export function usePublicGameState() {
       return
     }
 
-    question.value = null
+    const retainedQuestion = question.value?.id === questionId ? question.value : null
+    if (!retainedQuestion) question.value = null
     questionError.value = ''
-    questionLoading.value = true
+    questionLoading.value = !retainedQuestion
     try {
-      const result = await $fetch<PublicQuestion>('/api/display-question', { query: { id: questionId } })
-      if (request === questionRequest) question.value = result
+      let result: PublicQuestion
+      if (preloadQuestionBank) {
+        const bank = await loadPublicQuestionBank()
+        const publicQuestion = bank.find(({ id }) => id === questionId)
+        if (!publicQuestion) throw new Error('Active question is missing from the public bank.')
+        result = publicQuestion
+        const isRevealed = gameState.value?.phase === 'REVEALED' || gameState.value?.phase === 'FINISHED'
+        if (isRevealed) {
+          result = await $fetch<PublicQuestion>('/api/display-question', { query: { id: questionId } })
+        }
+      }
+      else {
+        result = await $fetch<PublicQuestion>('/api/display-question', { query: { id: questionId } })
+      }
+      if (request === questionRequest) {
+        question.value = retainedQuestion && result.correctAnswer
+          ? { ...retainedQuestion, correctAnswer: result.correctAnswer }
+          : result
+      }
     }
     catch {
       if (request === questionRequest) {
-        question.value = null
+        if (!retainedQuestion) question.value = null
         questionError.value = 'No se pudo cargar la pregunta. Revisá la conexión e intentá nuevamente.'
       }
     }
@@ -75,24 +112,77 @@ export function usePublicGameState() {
     }
   }
 
-  async function loadSnapshot() {
+  async function loadSnapshot(forceQuestion = false) {
+    const previousState = gameState.value
+    const tablesRequest = includeTables
+      ? supabase.from('tables').select('id,name,participant_count,present_count,answered_count,is_connected').order('name')
+      : Promise.resolve(null)
     const [stateResult, tablesResult] = await Promise.all([
       supabase.from('game_state').select('phase,current_question_id,question_index,media_playing,vote_distribution').eq('id', true).maybeSingle(),
-      supabase.from('tables').select('id,name,participant_count,present_count,answered_count,is_connected').order('name'),
+      tablesRequest,
     ])
 
-    if (stateResult.error || tablesResult.error || !stateResult.data) {
+    if (stateResult.error || tablesResult?.error || !stateResult.data) {
       hasSchema.value = false
       connectionStatus.value = 'Base de datos pendiente'
       return
     }
 
-    gameState.value = stateResult.data as PublicGameState
-    tables.value = tablesResult.data ?? []
+    const nextState = stateResult.data as PublicGameState
+    gameState.value = nextState
+    if (tablesResult) {
+      tables.value = tablesResult.data ?? []
+      applyTablePresence()
+    }
+    hasSchema.value = true
+    connectionStatus.value = 'Conectado'
+    if (shouldReloadQuestion(previousState, nextState, forceQuestion)
+      || (nextState.current_question_id && !question.value && !questionLoading.value)) {
+      await loadQuestion()
+    }
+  }
+
+  async function loadGameState() {
+    const { data, error } = await supabase
+      .from('game_state')
+      .select('phase,current_question_id,question_index,media_playing,vote_distribution')
+      .eq('id', true)
+      .maybeSingle()
+
+    if (error || !data) {
+      hasSchema.value = false
+      connectionStatus.value = 'Base de datos pendiente'
+      return
+    }
+
+    const previousState = gameState.value
+    const nextState = data as PublicGameState
+    gameState.value = nextState
+    hasSchema.value = true
+    connectionStatus.value = 'Conectado'
+    if (shouldReloadQuestion(previousState, nextState)
+      || (nextState.current_question_id && !question.value && !questionLoading.value)) {
+      await loadQuestion()
+    }
+  }
+
+  async function loadTables() {
+    if (!includeTables) return
+    const { data, error } = await supabase
+      .from('tables')
+      .select('id,name,participant_count,present_count,answered_count,is_connected')
+      .order('name')
+
+    if (error) {
+      hasSchema.value = false
+      connectionStatus.value = 'Base de datos pendiente'
+      return
+    }
+
+    tables.value = data ?? []
     applyTablePresence()
     hasSchema.value = true
     connectionStatus.value = 'Conectado'
-    await loadQuestion()
   }
 
   async function setLeaderTablePresence(tableId: string | null) {
@@ -109,15 +199,21 @@ export function usePublicGameState() {
     }
 
     connectionStatus.value = 'Conectando…'
+    if (preloadQuestionBank) void loadPublicQuestionBank().catch(() => {})
     await loadSnapshot()
 
-    channel = supabase.channel('public-game-display', {
+    let realtimeChannel = supabase.channel('public-game-display', {
       config: { presence: { key: crypto.randomUUID() } },
     })
-      .on('presence', { event: 'sync' }, applyTablePresence)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'game_state' }, () => void loadSnapshot())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'tables' }, () => void loadSnapshot())
-      .subscribe((status) => {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'game_state' }, () => void loadGameState())
+
+    if (includeTables) {
+      realtimeChannel = realtimeChannel
+        .on('presence', { event: 'sync' }, applyTablePresence)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'tables' }, () => void loadTables())
+    }
+
+    channel = realtimeChannel.subscribe((status) => {
         if (status === 'SUBSCRIBED') {
           isRealtimeSubscribed = true
           if (hasSchema.value) connectionStatus.value = 'Conectado'
@@ -143,7 +239,7 @@ export function usePublicGameState() {
     question,
     questionError,
     questionLoading,
-    refresh: loadSnapshot,
+    refresh: () => loadSnapshot(true),
     setLeaderTablePresence,
     tables,
   }

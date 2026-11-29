@@ -17,7 +17,6 @@
           <NuxtLink class="button button-primary" to="/admin">Abrir control del juego <span aria-hidden="true">↗</span></NuxtLink>
           <NuxtLink class="button button-quiet" to="/display">Ver pantalla principal</NuxtLink>
         </div>
-        <div class="setup-note">Modo de preparación · Falta aplicar el esquema y conectar el flujo del juego</div>
       </section>
 
       <section aria-labelledby="roles-title">
@@ -42,11 +41,11 @@
             <p>Administrá el ritmo de la ronda desde la laptop o tablet.</p>
             <span class="card-link">Abrir control <span aria-hidden="true">→</span></span>
           </NuxtLink>
-          <NuxtLink class="role-card" to="/mesa/48-chicas-10">
+          <NuxtLink class="role-card" to="/mesa">
             <span class="role-icon" aria-hidden="true">✳</span>
             <h3>Panel de mesa</h3>
-            <p>Registrá participantes y respuestas desde el celular.</p>
-            <span class="card-link">Abrir mesa de ejemplo <span aria-hidden="true">→</span></span>
+            <p>Elegí cuál de las ocho mesas vas a dirigir desde el celular.</p>
+            <span class="card-link">Elegir mesa <span aria-hidden="true">→</span></span>
           </NuxtLink>
         </div>
       </section>

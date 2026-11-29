@@ -11,16 +11,23 @@ export type ModeratorAction =
   | 'reset-game'
 
 export function getModeratorActions(phase: GamePhase, hasNextQuestion = false): ModeratorAction[] {
+  let phaseActions: ModeratorAction[] = []
   switch (phase) {
     case 'LOBBY':
-      return ['start-question']
+      phaseActions = ['start-question']
+      break
     case 'QUESTION':
-      return ['close-voting', 'restart-question']
+      phaseActions = ['close-voting', 'restart-question']
+      break
     case 'VOTING_CLOSED':
-      return ['reveal-answer', 'reopen-voting']
+      phaseActions = ['reveal-answer', 'reopen-voting']
+      break
     case 'REVEALED':
-      return hasNextQuestion ? ['next-question', 'finish-game'] : ['finish-game']
+      phaseActions = hasNextQuestion ? ['next-question', 'finish-game'] : ['finish-game']
+      break
     case 'FINISHED':
-      return ['reset-game']
+      phaseActions = []
+      break
   }
+  return [...phaseActions, 'reset-game']
 }
