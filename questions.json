@@ -2,120 +2,131 @@
   {
     "id": "camp-01",
     "category": "Campamento",
-    "prompt": "Durante una caminata en grupo, ¿qué conviene hacer si necesitamos detenernos?",
+    "prompt": "¿Cómo se llamó nuestro campamento 2026?",
     "options": {
-      "A": "Avisarle al líder y esperar al grupo",
-      "B": "Seguir caminando por otra ruta",
-      "C": "Separarse para llegar primero",
-      "D": "Quedarse atrás sin avisar"
+      "A": "Let's Rock",
+      "B": "Let's Go",
+      "C": "Let's party",
+      "D": "Let's Camp"
     },
-    "correctAnswer": "A"
-  },
-  {
-    "id": "camp-02",
-    "category": "Campamento",
-    "prompt": "¿Qué acción ayuda a cuidar el lugar donde hacemos campamento?",
-    "options": {
-      "A": "Dejar los envoltorios en el suelo",
-      "B": "Llevar los residuos hasta un cesto",
-      "C": "Esconder la basura entre las plantas",
-      "D": "Dejar los materiales al aire libre"
-    },
-    "correctAnswer": "B"
-  },
-  {
-    "id": "equipo-01",
-    "category": "Trabajo en equipo",
-    "prompt": "Si alguien del equipo no entiende una consigna, ¿qué es lo mejor?",
-    "options": {
-      "A": "Apurarlo para que empiece",
-      "B": "Ignorar la duda y seguir",
-      "C": "Repetir la consigna con paciencia o pedir ayuda",
-      "D": "Hacer la actividad por esa persona"
-    },
-    "correctAnswer": "C"
-  },
-  {
-    "id": "equipo-02",
-    "category": "Trabajo en equipo",
-    "prompt": "¿Qué suele ayudar a que una actividad grupal salga mejor?",
-    "options": {
-      "A": "Que una sola persona decida todo",
-      "B": "Repartir tareas y escuchar las ideas del equipo",
-      "C": "Cambiar las reglas sin avisar",
-      "D": "Competir entre compañeros del mismo equipo"
-    },
-    "correctAnswer": "B"
+    "correctAnswer": "B",
+    "media": {
+      "type": "image",
+      "src": "/media/camp-3.webp",
+      "alt": "camp"
+    }
   },
   {
     "id": "clase-01",
-    "category": "Clases",
-    "prompt": "Cuando una clase está por comenzar, ¿qué ayuda a aprovechar el tiempo?",
+    "category": "Series",
+    "prompt": "¿De qué trataba la serie Señales Sociales?",
     "options": {
-      "A": "Buscar los materiales cuando ya terminó",
-      "B": "Esperar a que otra persona haga la tarea",
-      "C": "Preparar los materiales y escuchar la consigna",
-      "D": "Hablar mientras se explica la actividad"
-    },
-    "correctAnswer": "C"
-  },
-  {
-    "id": "clase-02",
-    "category": "Clases",
-    "prompt": "Si no entendemos una explicación en clase, ¿qué podemos hacer?",
-    "options": {
-      "A": "Preguntar con respeto para que nos expliquen de nuevo",
-      "B": "Dejar la actividad sin intentar",
-      "C": "Copiar cualquier respuesta",
-      "D": "Distraer a quienes están trabajando"
+      "A": "Construir amistades saludables y centradas en Dios.",
+      "B": "Señalar al mentiroso",
+      "C": "Ser tendencia en redes sociales",
+      "D": "Ayudar a los necesitados"
     },
     "correctAnswer": "A"
   },
   {
-    "id": "equipo-03",
-    "category": "Convivencia",
-    "prompt": "¿Cómo mostramos respeto cuando un compañero comparte una idea distinta?",
+    "id": "clase-02",
+    "category": "Series",
+    "prompt": "Completa el siguiente versículo: Mas valen dos que...",
     "options": {
-      "A": "Interrumpiéndolo para corregirlo",
-      "B": "Escuchándolo sin burlas y esperando nuestro turno",
-      "C": "Cambiando de tema enseguida",
-      "D": "Repitiendo su idea en tono de burla"
+      "A": "Trabajen duro",
+      "B": "Un hermano",
+      "C": "Tres",
+      "D": "Uno"
+    },
+    "correctAnswer": "D"
+  },
+  {
+    "id": "clase-03",
+    "category": "Series",
+    "prompt": "¿Cuál de las siguientes NO fue una serie del área?",
+    "options": {
+      "A": "Señales Sociales",
+      "B": "Hola Dios",
+      "C": "Seguir hacia adelante",
+      "D": "Enfrentando gigantes"
+    },
+    "correctAnswer": "D"
+  },
+  {
+    "id": "eventos-04",
+    "category": "Eventos",
+    "prompt": "¿Qué lugar visitamos juntos como área este año?",
+    "options": {
+      "A": "Zoológico Bararida",
+      "B": "Torre Eiffel",
+      "C": "Pavia",
+      "D": "Estadio de los cardenales"
+    },
+    "correctAnswer": "A"
+  },
+  {
+    "id": "eventos-05",
+    "category": "Clases",
+    "prompt": "¿De qué trataba la serie Hola Dios?",
+    "options": {
+      "A": "Ser Educados",
+      "B": "Asistir a la iglesia",
+      "C": "Orar de forma personal",
+      "D": "Tener amigos sabios"
+    },
+    "correctAnswer": "C",
+    "media": {
+      "type": "image",
+      "src": "/media/hola-Dios.jpeg",
+      "alt": "hola-Dios"
+    }
+
+  },
+  {
+    "id": "familia-01",
+    "category": "Familia",
+    "prompt": "¿Qué actividad hicimos juntos con nuestros padres en el GDC?",
+    "options": {
+      "A": "Pintamos un retrato",
+      "B": "Cantamos una canción",
+      "C": "Jugamos piedra, papel o tijera",
+      "D": "Hicimos un baile"
+    },
+    "correctAnswer": "A"
+  },
+  {
+    "id": "clase-06",
+    "category": "Señales sociales",
+    "prompt": "¿Qué frase famosa aparece en 1 Corintios 15:33 sobre elegir con sabiduría nuestras amistades?",
+    "options": {
+      "A": "El que madruga Dios le ayuda",
+      "B": "Las malas compañías corrompen el buen carácter",
+      "C": "Dime cuánto tienes y te diré quién eres",
+      "D": "Más vale pájaro en mano que cien volando"
     },
     "correctAnswer": "B"
   },
   {
-    "id": "clase-03",
-    "category": "Clases",
-    "prompt": "¿Qué hacemos con los materiales compartidos al terminar una actividad?",
+    "id": "clase-07",
+    "category": "Serie Hola Dios",
+    "prompt": "Según Filipenses 4:6-7, ¿qué guardará nuestros corazones y pensamientos en Cristo Jesús?",
     "options": {
-      "A": "Los dejamos en cualquier lugar",
-      "B": "Nos los llevamos sin avisar",
-      "C": "Los guardamos donde corresponde",
-      "D": "Esperamos que alguien más los ordene"
+      "A": "La sabiduría de los adultos",
+      "B": "Nuestras propias fuerzas",
+      "C": "La paz de Dios, que sobrepasa todo entendimiento",
+      "D": "El apoyo de todos nuestros amigos"
     },
     "correctAnswer": "C"
   },
   {
-    "id": "equipo-04",
-    "category": "Convivencia",
-    "prompt": "Si vemos que un compañero quedó afuera de un juego, ¿qué podemos hacer?",
+    "id": "seguir'adelante-01",
+    "category": "Seguir adelante",
+    "prompt": "Según la enseñanza sobre el perdón, ¿por qué decimos que 'el perdón tarda más de un momento'?",
     "options": {
-      "A": "Invitarlo a participar y explicarle cómo se juega",
-      "B": "Continuar sin decirle nada",
-      "C": "Decirle que mire desde lejos",
-      "D": "Cambiar de juego para que no pueda entrar"
-    },
-    "correctAnswer": "A"
-  },
-  {
-    "id": "recuerdo-01",
-    "category": "Recuerdos del año",
-    "prompt": "¿Qué nos ayuda a recordar y compartir lo que vivimos durante el año?",
-    "options": {
-      "A": "Guardar todas las experiencias para nosotros",
-      "B": "Compartir una anécdota y escuchar las de los demás",
-      "C": "Acordarnos solamente de quién ganó",
-      "D": "Evitar hablar de las actividades"
+      "A": "Porque hay que esperar un año para perdonar",
+      "B": "Porque es un proceso y una decisión que debemos repetir una y otra vez",
+      "C": "Porque primero hay que escribir una carta larga",
+      "D": "Porque solo funciona cuando la otra persona cambia"
     },
     "correctAnswer": "B"
   }
