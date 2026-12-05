@@ -3,7 +3,7 @@
     <div class="page-wrap">
       <header class="topbar">
         <NuxtLink class="brand" to="/" aria-label="Yo estuve ahí, inicio">
-          <span class="brand-mark">PRE</span>
+          <img class="brand-logo" src="/logo-pre.png" alt="Área Preadolescentes">
           <span>Yo estuve ahí</span>
         </NuxtLink>
         <NuxtLink class="button button-quiet" to="/">Inicio</NuxtLink>

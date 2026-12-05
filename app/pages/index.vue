@@ -1,57 +1,66 @@
 <template>
-  <main class="app-shell">
-    <div class="page-wrap">
-      <header class="topbar">
-        <NuxtLink class="brand" to="/" aria-label="Yo estuve ahí, inicio">
-          <span class="brand-mark">PRE</span>
-          <span>Yo estuve ahí</span>
+  <main class="app-shell home-page">
+    <div class="page-wrap home-wrap">
+      <header class="home-topbar">
+        <NuxtLink class="home-brand" to="/" aria-label="Yo estuve ahí, inicio">
+          <img class="home-logo" src="/logo-pre.png" alt="Área Preadolescentes">
+          <span class="home-brand-copy">
+            <span class="home-brand-name">Yo estuve ahí</span>
+            <span class="home-brand-area">Área Preadolescentes</span>
+          </span>
         </NuxtLink>
-        <span class="event-chip">Premios Twins · 2026</span>
+        <span class="home-event-chip"><span aria-hidden="true">🏆</span> PREMIOS TWINS · 2026</span>
       </header>
 
-      <section class="hero" aria-labelledby="hero-title">
-        <span class="eyebrow">Edición PRE Choice</span>
-        <h1 id="hero-title">Un evento.<br><span>Ocho mesas.</span><br>Un recuerdo.</h1>
-        <p>La emoción de responder juntos. Prepará el juego y viví cada pregunta en tiempo real.</p>
-        <div class="hero-actions">
-          <NuxtLink class="button button-primary" to="/admin">Abrir control del juego <span aria-hidden="true">↗</span></NuxtLink>
-          <NuxtLink class="button button-quiet" to="/display">Ver pantalla principal</NuxtLink>
+      <section class="home-hero" aria-labelledby="hero-title">
+        <div class="home-intro">
+          <span class="home-edition"><span aria-hidden="true">✦</span> EDICIÓN PRE CHOICE</span>
+          <h1 id="hero-title">Yo estuve <span>ahí.</span></h1>
+          <p>El juego en vivo del Área PRE para Premios Twins 2026. Elige cómo quieres vivir el evento y prepárate para jugar.</p>
         </div>
-      </section>
 
-      <section aria-labelledby="roles-title">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">Accesos del evento</span>
-            <h2 id="roles-title">¿Desde dónde estás jugando?</h2>
+        <section class="home-access" aria-labelledby="roles-title">
+          <div class="home-section-heading">
+            <span>ACCESOS DEL EVENTO</span>
+            <h2 id="roles-title">¿Cómo quieres entrar?</h2>
           </div>
-          <p>Elegí el acceso según tu rol.</p>
-        </div>
 
-        <div class="role-grid">
-          <NuxtLink class="role-card" to="/display">
-            <span class="role-icon" aria-hidden="true">◉</span>
-            <h3>Pantalla principal</h3>
-            <p>Preguntas, progreso de las mesas y la revelación final.</p>
-            <span class="card-link">Abrir pantalla <span aria-hidden="true">→</span></span>
-          </NuxtLink>
-          <NuxtLink class="role-card" to="/admin">
-            <span class="role-icon" aria-hidden="true">⌘</span>
-            <h3>Control del juego</h3>
-            <p>Administrá el ritmo de la ronda desde la laptop o tablet.</p>
-            <span class="card-link">Abrir control <span aria-hidden="true">→</span></span>
-          </NuxtLink>
-          <NuxtLink class="role-card" to="/mesa">
-            <span class="role-icon" aria-hidden="true">✳</span>
-            <h3>Panel de mesa</h3>
-            <p>Elegí cuál de las ocho mesas vas a dirigir desde el celular.</p>
-            <span class="card-link">Elegir mesa <span aria-hidden="true">→</span></span>
-          </NuxtLink>
-        </div>
+          <div class="home-role-list">
+            <NuxtLink class="home-role-card" to="/display">
+              <span class="home-role-icon home-role-icon-display" aria-hidden="true">◉</span>
+              <span class="home-role-copy">
+                <span class="home-role-title">Pantalla principal</span>
+                <span class="home-device-tag">PROYECTOR / TV</span>
+                <span class="home-role-description">Preguntas, progreso de las mesas y la revelación final para el auditorio.</span>
+              </span>
+              <span class="home-arrow" aria-hidden="true">→</span>
+            </NuxtLink>
+
+            <NuxtLink class="home-role-card" to="/admin">
+              <span class="home-role-icon home-role-icon-admin" aria-hidden="true">⌘</span>
+              <span class="home-role-copy">
+                <span class="home-role-title">Control del juego</span>
+                <span class="home-device-tag">LAPTOP / TABLET</span>
+                <span class="home-role-description">Administra el ritmo de cada pregunta, el reloj y el avance de las rondas.</span>
+              </span>
+              <span class="home-arrow" aria-hidden="true">→</span>
+            </NuxtLink>
+
+            <NuxtLink class="home-role-card" to="/mesa">
+              <span class="home-role-icon home-role-icon-table" aria-hidden="true">✳</span>
+              <span class="home-role-copy">
+                <span class="home-role-title">Panel de mesa</span>
+                <span class="home-device-tag">TELÉFONO</span>
+                <span class="home-role-description">Dirige tu mesa desde el teléfono y envía las respuestas de tu equipo.</span>
+              </span>
+              <span class="home-arrow" aria-hidden="true">→</span>
+            </NuxtLink>
+          </div>
+        </section>
       </section>
 
-      <footer class="page-footer">
-        <span>YO ESTUVE AHÍ · PRE CHOICE</span>
+      <footer class="home-footer">
+        <span>YO ESTUVE AHÍ · ÁREA PRE</span>
         <span>Premios Twins 2026</span>
       </footer>
     </div>

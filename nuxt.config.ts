@@ -36,7 +36,7 @@ export default defineNuxtConfig({
     head: {
       title: 'Yo estuve ahí',
       meta: [
-        { name: 'theme-color', content: '#073b4c' },
+        { name: 'theme-color', content: '#ffffff' },
         { name: 'description', content: 'Un juego de preguntas en vivo para Premios Twins 2026.' },
       ],
     },

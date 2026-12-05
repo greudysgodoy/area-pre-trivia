@@ -14,8 +14,6 @@ interface PublicGameState {
 interface PublicTableProgress {
   id: string
   name: string
-  participant_count: number
-  present_count: number
   answered_count: number
   is_connected: boolean
 }
@@ -115,7 +113,7 @@ export function usePublicGameState(options: PublicGameStateOptions = {}) {
   async function loadSnapshot(forceQuestion = false) {
     const previousState = gameState.value
     const tablesRequest = includeTables
-      ? supabase.from('tables').select('id,name,participant_count,present_count,answered_count,is_connected').order('name')
+      ? supabase.from('tables').select('id,name,answered_count,is_connected').order('name')
       : Promise.resolve(null)
     const [stateResult, tablesResult] = await Promise.all([
       supabase.from('game_state').select('phase,current_question_id,question_index,media_playing,vote_distribution').eq('id', true).maybeSingle(),
@@ -170,7 +168,7 @@ export function usePublicGameState(options: PublicGameStateOptions = {}) {
     if (!includeTables) return
     const { data, error } = await supabase
       .from('tables')
-      .select('id,name,participant_count,present_count,answered_count,is_connected')
+      .select('id,name,answered_count,is_connected')
       .order('name')
 
     if (error) {

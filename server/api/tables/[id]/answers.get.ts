@@ -17,17 +17,18 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 503, statusMessage: 'Could not load the current game question.' })
   }
 
-  if (!game.current_question_id) return { questionId: null, answers: [] }
+  if (!game.current_question_id) return { questionId: null, vote: null }
 
-  const { data: answers, error } = await supabase
-    .from('answers')
-    .select('player_id,choice')
+  const { data: vote, error } = await supabase
+    .from('table_votes')
+    .select('choice')
     .eq('table_id', tableId)
     .eq('question_id', game.current_question_id)
+    .maybeSingle()
 
   if (error) {
     throw createError({ statusCode: 503, statusMessage: 'Could not load saved answers for this table.' })
   }
 
-  return { questionId: game.current_question_id, answers: answers ?? [] }
+  return { questionId: game.current_question_id, vote }
 })

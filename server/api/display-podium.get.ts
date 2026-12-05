@@ -20,9 +20,8 @@ export default defineEventHandler(async (event) => {
   }
 
   const { data: answers, error: answersError } = await supabase
-    .from('answers')
-    .select('table_id,question_id,choice,is_present_at_close')
-    .not('is_present_at_close', 'is', null)
+    .from('table_votes')
+    .select('table_id,question_id,choice')
 
   if (answersError) {
     throw createError({ statusCode: 503, statusMessage: 'Game results are unavailable.' })

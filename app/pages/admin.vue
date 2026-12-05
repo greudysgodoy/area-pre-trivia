@@ -2,7 +2,7 @@
   <main class="app-shell role-page">
     <div class="page-wrap">
       <header class="topbar">
-        <NuxtLink class="brand" to="/"><span class="brand-mark">PRE</span><span>Yo estuve ahí</span></NuxtLink>
+        <NuxtLink class="brand" to="/" aria-label="Yo estuve ahí, inicio"><img class="brand-logo" src="/logo-pre.png" alt="Área Preadolescentes"><span>Yo estuve ahí</span></NuxtLink>
         <span class="event-chip">Control del juego</span>
       </header>
     </div>
@@ -105,9 +105,9 @@
             <article v-for="table in tables" :key="table.id" class="progress-row">
               <div class="progress-title">
                 <span>{{ table.name }}</span>
-                <strong>{{ table.answered_count }} / {{ table.present_count }} respondieron</strong>
+                <strong>{{ table.answered_count ? 'Votó' : 'Pendiente' }}</strong>
               </div>
-              <div class="progress-track" role="progressbar" :aria-label="`Respuestas de ${table.name}`" :aria-valuenow="table.answered_count" :aria-valuemin="0" :aria-valuemax="table.present_count">
+              <div class="progress-track" role="progressbar" :aria-label="`Votación de ${table.name}`" :aria-valuenow="table.answered_count" :aria-valuemin="0" :aria-valuemax="1">
                 <span :style="{ width: progressWidth(table) }" />
               </div>
             </article>
@@ -130,8 +130,6 @@ import type { AnswerOption, Question } from '../../shared/question'
 interface TableProgress {
   id: string
   name: string
-  participant_count: number
-  present_count: number
   answered_count: number
   is_connected: boolean
 }
@@ -171,8 +169,7 @@ function hasAction(action: ModeratorAction): boolean {
 }
 
 function progressWidth(table: TableProgress): string {
-  if (table.present_count <= 0) return '0%'
-  return `${Math.min(100, Math.round(table.answered_count / table.present_count * 100))}%`
+  return table.answered_count ? '100%' : '0%'
 }
 
 function apiError(error: unknown, fallback: string): string {
@@ -284,16 +281,16 @@ async function toggleMedia() {
 .admin-heading h1 { margin: 10px 0; font: 600 clamp(2.4rem, 5.5vw, 4.5rem)/1 'Space Grotesk', sans-serif; letter-spacing: -.065em; }
 .admin-heading p { max-width: 650px; margin: 0; color: var(--muted); line-height: 1.6; }
 .admin-status { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px; padding: 10px 13px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 12px; }
-.connection-dot { width: 8px; height: 8px; border-radius: 50%; background: #e4b75c; }
-.admin-status.is-connected .connection-dot { background: var(--lime); box-shadow: 0 0 10px rgb(184 222 78 / 55%); }
+.connection-dot { width: 8px; height: 8px; border-radius: 50%; background: #b37a00; }
+.admin-status.is-connected .connection-dot { background: #13834b; box-shadow: 0 0 0 3px rgb(19 131 75 / 13%); }
 .admin-card { margin-top: 18px; padding: clamp(18px, 3vw, 26px); border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
 .pin-card { max-width: 660px; }
 .pin-card h2, .control-heading h2 { margin: 8px 0; font: 600 22px 'Space Grotesk', sans-serif; }
 .pin-card > p { margin: 0 0 18px; color: var(--muted); line-height: 1.6; }
 .pin-card label, .question-picker label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 12px; font-weight: 700; }
 .pin-form-row, .admin-toolbar, .action-row, .media-control { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.pin-form-row input, .question-picker select { width: min(360px, 100%); min-height: 48px; padding: 0 13px; border: 1px solid var(--line); border-radius: 12px; outline: none; color: var(--ink); background: #082f3d; }
-.pin-form-row input:focus, .question-picker select:focus { border-color: var(--lime); box-shadow: 0 0 0 3px rgb(184 222 78 / 14%); }
+.pin-form-row input, .question-picker select { width: min(360px, 100%); min-height: 48px; padding: 0 13px; border: 1px solid var(--line); border-radius: 12px; outline: none; color: var(--ink); background: #fff; }
+.pin-form-row input:focus, .question-picker select:focus { border-color: var(--teal-light); box-shadow: 0 0 0 3px rgb(0 184 192 / 16%); }
 .pin-form-row button:disabled, .action-row button:disabled, .media-control button:disabled { cursor: wait; opacity: .55; }
 .admin-toolbar { justify-content: space-between; margin: 18px 0 0; }
 .admin-toolbar .form-success { margin: 0 !important; }
@@ -301,24 +298,24 @@ async function toggleMedia() {
 .round-number { color: var(--muted); font-size: 12px; }
 .question-picker { margin: 18px 0; }
 .question-picker select { width: 100%; }
-.question-preview { display: grid; gap: 14px; margin-top: 18px; padding: 17px; border: 1px solid var(--line); border-radius: 14px; background: rgb(255 255 255 / 2%); }
+.question-preview { display: grid; gap: 14px; margin-top: 18px; padding: 17px; border: 1px solid var(--line); border-radius: 14px; background: #f8fbfc; }
 .question-preview h3 { margin: 8px 0 0; font: 600 clamp(17px, 2.5vw, 23px)/1.35 'Space Grotesk', sans-serif; }
 .preview-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.preview-options span { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; color: #d9e5e3; font-size: 12px; }
-.preview-options strong { display: grid; flex: 0 0 24px; height: 24px; place-items: center; border-radius: 7px; color: #d7f18c; background: rgb(184 222 78 / 12%); }
-.preview-options .is-correct { border-color: rgb(184 222 78 / 55%); background: rgb(184 222 78 / 9%); }
-.preview-options .is-correct strong { color: #18320b; background: var(--lime); }
-.correct-answer { margin: 0; color: var(--lime-soft); font-size: 12px; font-weight: 700; }
+.preview-options span { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); font-size: 12px; background: #fff; }
+.preview-options strong { display: grid; flex: 0 0 24px; height: 24px; place-items: center; border-radius: 7px; color: var(--teal); background: rgb(0 184 192 / 12%); }
+.preview-options .is-correct { border-color: rgb(0 184 192 / 55%); background: rgb(0 184 192 / 7%); }
+.preview-options .is-correct strong { color: var(--teal); background: var(--lime); }
+.correct-answer { margin: 0; color: var(--teal); font-size: 12px; font-weight: 700; }
 .action-row { margin-top: 18px; }
 .media-control { justify-content: space-between; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 .progress-list { display: grid; grid-template-columns: 1fr; gap: 13px; margin-top: 20px; }
-.progress-title { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; color: #d9e5e3; font-size: 12px; }
-.progress-title strong { color: var(--lime-soft); white-space: nowrap; }
-.progress-track { height: 7px; overflow: hidden; border-radius: 999px; background: rgb(255 255 255 / 10%); }
-.progress-track span { display: block; height: 100%; border-radius: inherit; background: var(--lime); transition: width .2s ease; }
+.progress-title { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; color: var(--ink); font-size: 12px; }
+.progress-title strong { color: var(--teal); white-space: nowrap; }
+.progress-track { height: 7px; overflow: hidden; border-radius: 999px; background: #e6eff1; }
+.progress-track span { display: block; height: 100%; border-radius: inherit; background: var(--teal-light); transition: width .2s ease; }
 .form-error, .form-success { margin-top: 12px !important; font-size: 12px !important; }
-.form-error { color: #ffb2a7 !important; }
-.form-success { color: var(--lime-soft) !important; }
+.form-error { color: #a5261c !important; }
+.form-success { color: #286700 !important; }
 @media (max-width: 720px) {
   .admin-content { width: calc(100% - 32px); margin-top: 18px; }
   .admin-heading, .control-heading { flex-direction: column; align-items: flex-start; }
