@@ -218,7 +218,7 @@ async function transition(phase: GamePhase, questionId?: string) {
     actionMessage.value = phase === 'QUESTION'
       ? 'Pregunta abierta para todas las mesas.'
       : phase === 'LOBBY'
-        ? 'Juego reiniciado. Los resultados guardados se conservan.'
+        ? 'Juego reiniciado. Se borraron todos los votos y resultados guardados.'
         : `Juego actualizado: ${phaseLabel.value}.`
   }
   catch (error) {
@@ -247,7 +247,7 @@ async function startNextQuestion() {
 }
 
 async function resetGame() {
-  if (!window.confirm('Reiniciar el juego volverá al lobby y cerrará la ronda actual. Los resultados guardados se conservan. ¿Continuar?')) return
+  if (!window.confirm('Reiniciar el juego volverá al lobby y eliminará todos los votos guardados y sus resultados. ¿Continuar?')) return
   await transition('LOBBY')
 }
 

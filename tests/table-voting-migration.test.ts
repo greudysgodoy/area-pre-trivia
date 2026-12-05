@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 const migration = readFileSync(new URL('../supabase/migrations/20261204000100_add_table_votes.sql', import.meta.url), 'utf8')
+const resetMigration = readFileSync(new URL('../supabase/migrations/20261205000100_clear_votes_on_reset.sql', import.meta.url), 'utf8')
 
 test('stores one table vote and clears legacy individual votes during migration', () => {
   assert.match(migration, /create table public\.table_votes[\s\S]*?primary key \(question_id, table_id\)/i)
@@ -20,4 +21,10 @@ test('accepts a table vote only for the open question and a table with present p
 
 test('builds closed-round answer distribution from table votes', () => {
   assert.match(migration, /from public\.table_votes\s+where question_id = v_state\.current_question_id/i)
+})
+
+test('deletes all saved table votes when the moderator resets the game', () => {
+  const transition = resetMigration.match(/create or replace function public\.transition_game_state[\s\S]*?\$\$;/i)?.[0] ?? ''
+  assert.notEqual(transition, '')
+  assert.match(transition, /if p_to_phase = 'LOBBY' then\s+delete from public\.table_votes;\s+end if;/i)
 })
