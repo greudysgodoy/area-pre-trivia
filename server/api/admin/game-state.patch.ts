@@ -28,6 +28,12 @@ export default defineEventHandler(async (event) => {
   if (error?.message.includes('INVALID_TRANSITION')) {
     throw createError({ statusCode: 409, statusMessage: 'That game phase transition is not allowed.' })
   }
-  if (error) throw createError({ statusCode: 503, statusMessage: 'Could not update game state.' })
+  if (error) {
+    console.error('[admin/game-state] transition_game_state RPC failed', {
+      code: error.code,
+      message: error.message.slice(0, 300),
+    })
+    throw createError({ statusCode: 503, statusMessage: 'Could not update game state.' })
+  }
   return data
 })
